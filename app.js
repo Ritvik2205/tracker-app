@@ -3,12 +3,20 @@
 
   const STORAGE_KEY = 'tracker-app:v1';
   const SVG_NS = 'http://www.w3.org/2000/svg';
-  const GRAPH_W = 170;
-  const GRAPH_PAD = 14;
+  const CELL = 30;
+  const GRAPH_W = 210;
+  const GRAPH_PAD = 15;
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
-
   const TYPES = ['daily', 'avoid', 'count'];
+
+  const css = getComputedStyle(document.documentElement);
+  const INK = css.getPropertyValue('--ink').trim();
+  const PEN = {
+    daily: INK,
+    avoid: css.getPropertyValue('--red').trim(),
+    count: css.getPropertyValue('--blue').trim(),
+  };
 
   const uid = () => Math.random().toString(36).slice(2, 10);
 
@@ -67,6 +75,16 @@
     return node;
   }
 
+  // Stable seed per stroke, so the hand-drawn wobble doesn't change on every redraw.
+  function seedOf(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) % 2147483646 + 1;
+  }
+
   const xOf = (m, v) => {
     const clamped = Math.min(m.max, Math.max(m.min, v));
     return GRAPH_PAD + (clamped - m.min) / (m.max - m.min) * (GRAPH_W - 2 * GRAPH_PAD);
@@ -104,8 +122,12 @@
   }
 
   // ---------- rendering ----------
+  const page = document.getElementById('page');
+  const scroller = document.getElementById('scroll');
   const table = document.getElementById('tracker');
-  const title = document.getElementById('title');
+  const ink = document.getElementById('ink');
+  const title = document.getElementById('title-text');
+  const titleRule = document.getElementById('title-rule');
 
   function render() {
     title.textContent = `${MONTHS[month]} ${year}`;
@@ -123,40 +145,47 @@
     }
     const addHabit = el('button', { className: 'add', title: 'Add habit', ariaLabel: 'Add habit' }, '+');
     addHabit.onclick = () => openDialog('habit');
-    head.append(el('th', null, addHabit));
+    head.append(el('th', { className: 'addcol' }, addHabit));
 
     for (const m of state.metrics) {
       const btn = el('button', { className: 'vlabel', title: 'Edit graph' }, m.name);
       btn.onclick = () => openDialog('metric', m);
       head.append(el('th', { className: 'metric' }, btn));
 
-      const axis = svgEl('svg', { width: GRAPH_W, height: 20 });
+      const axis = svgEl('svg', { width: GRAPH_W, height: CELL, class: 'axis' });
+      const rc = rough.svg(axis);
       for (const t of ticksFor(m)) {
-        const text = svgEl('text', { x: xOf(m, t), y: 14, class: 'tick' });
+        const x = xOf(m, t);
+        const text = svgEl('text', { x, y: 15, class: 'tick' });
         text.textContent = t;
-        axis.append(text);
+        axis.append(text, rc.line(x, 22, x, CELL, {
+          stroke: INK, strokeWidth: 1.3, roughness: 0.6, seed: seedOf(`tick${m.id}${t}`),
+        }));
       }
       head.append(el('th', { className: 'graph' }, axis));
     }
     const addMetric = el('button', { className: 'add wide', title: 'Add graph' }, '+ graph');
     addMetric.onclick = () => openDialog('metric');
-    head.append(el('th', null, addMetric));
+    head.append(el('th', { className: 'addcol' }, addMetric));
 
     // body
     const body = el('tbody');
     for (let d = 1; d <= days; d++) {
       const key = dateKey(d);
-      const tr = el('tr', null, el('td', { className: 'day' }, String(d)));
+      const tr = el('tr', null, el('td', { className: 'day' }, el('span', null, String(d))));
       if (isThisMonth && d === now.getDate()) tr.className = 'today';
 
       for (const h of cols) {
         if (!h) { tr.append(el('td', { className: 'sep' })); continue; }
         const on = !!(state.checks[key] && state.checks[key][h.id]);
-        const btn = el('button', { className: on ? 'on' : '' });
+        const btn = el('button');
         btn.setAttribute('aria-pressed', on);
         btn.setAttribute('aria-label', `${h.name}, ${MONTHS[month]} ${d}`);
-        btn.onclick = () => toggle(key, h.id, btn);
-        tr.append(el('td', { className: `check t-${h.type}` }, btn));
+        btn.onclick = () => toggle(key, h, btn);
+        if (on) drawX(btn, key, h);
+        const td = el('td', { className: `check t-${h.type}` }, btn);
+        td.dataset.type = h.type;
+        tr.append(td);
       }
       tr.append(el('td', { className: 'gap' }));
 
@@ -174,11 +203,10 @@
         tr.append(el('td', { className: 'value' }, input));
 
         if (d === 1) {
-          const svg = svgEl('svg', { width: GRAPH_W, class: 'plot' });
+          const svg = svgEl('svg', { width: GRAPH_W, height: CELL, class: 'plot' });
           svg.dataset.metric = m.id;
           svg.addEventListener('click', e => onGraphClick(e, m, svg));
-          const td = el('td', { className: 'graph', rowSpan: days }, svg);
-          tr.append(td);
+          tr.append(el('td', { className: 'graph', rowSpan: days }, svg));
         }
       }
       if (d === 1) tr.append(el('td', { rowSpan: days }));
@@ -197,60 +225,126 @@
     foot.append(el('td', { colSpan: 2 + state.metrics.length * 2 }));
 
     table.replaceChildren(el('thead', null, head), body, el('tfoot', null, foot));
-    state.metrics.forEach(drawGraph);
+    drawAll();
   }
 
-  // Measure where each day's row actually sits so points line up with the grid.
-  function rowEdges(svg) {
-    svg.setAttribute('height', 0);
-    const rows = [...table.tBodies[0].rows];
-    const top = rows[0].getBoundingClientRect().top;
-    const edges = rows.map(r => r.getBoundingClientRect().top - top);
-    edges.push(rows[rows.length - 1].getBoundingClientRect().bottom - top);
-    return edges;
+  function drawAll() {
+    drawInk();
+    state.metrics.forEach(drawGraph);
+    drawTitleRule();
+    // Line the page's printed grid up with the tracker's cells.
+    page.style.backgroundPosition = `${scroller.offsetLeft}px ${scroller.offsetTop}px`;
+  }
+
+  function drawTitleRule() {
+    const w = title.offsetWidth + 16;
+    titleRule.setAttribute('width', w);
+    titleRule.replaceChildren(rough.svg(titleRule).line(2, 5, w - 2, 4, {
+      stroke: INK, strokeWidth: 2, roughness: 1.2, bowing: 2, seed: seedOf(title.textContent),
+    }));
+  }
+
+  // The ruled lines of the tracker, drawn by hand over the printed grid.
+  function drawInk() {
+    const body = table.tBodies[0];
+    const rows = [...body.rows];
+    const top = body.offsetTop;
+    const bottom = top + body.offsetHeight;
+    ink.setAttribute('width', table.offsetWidth);
+    ink.setAttribute('height', table.offsetHeight);
+    ink.replaceChildren();
+    const rc = rough.svg(ink);
+
+    const stroke = (x1, y1, x2, y2, color, width, key, multi) => {
+      const s = seedOf(key);
+      const over = 1 + s % 4; // lines overshoot their corners a little, like a ruler
+      const dx = x1 === x2 ? 0 : over;
+      const dy = y1 === y2 ? 0 : over;
+      ink.append(rc.line(x1 - dx, y1 - dy, x2 + dx, y2 + dy, {
+        stroke: color, strokeWidth: width, roughness: 0.7, bowing: 0.5,
+        disableMultiStroke: !multi, seed: s,
+      }));
+    };
+
+    // one ruled box per habit group, in that group's pen
+    const groups = [];
+    for (const td of rows[0].querySelectorAll('td.check')) {
+      const last = groups[groups.length - 1];
+      if (last && last.type === td.dataset.type && last.x1 === td.offsetLeft) last.x1 += td.offsetWidth;
+      else groups.push({ type: td.dataset.type, x0: td.offsetLeft, x1: td.offsetLeft + td.offsetWidth });
+    }
+    let right = table.rows[0].cells[0].offsetWidth;
+    for (const g of groups) {
+      const color = PEN[g.type];
+      for (let x = g.x0; x <= g.x1 + 0.5; x += CELL) {
+        stroke(x, top, x, bottom, color, 1.3, `v${g.type}${x}`);
+      }
+      rows.forEach((r, i) => { if (i) stroke(g.x0, r.offsetTop, g.x1, r.offsetTop, color, 1.3, `h${g.type}${i}`); });
+      stroke(g.x0, bottom, g.x1, bottom, color, 1.3, `hb${g.type}`);
+      right = Math.max(right, g.x1);
+    }
+
+    // the left axis of each graph
+    for (const td of rows[0].querySelectorAll('td.graph')) {
+      stroke(td.offsetLeft, top, td.offsetLeft, bottom, INK, 1.6, `axis${td.offsetLeft}`, true);
+      right = Math.max(right, td.offsetLeft + td.offsetWidth);
+    }
+
+    // heavy rules: under the header and beside the day numbers
+    const dayRight = table.rows[0].cells[0].offsetWidth;
+    stroke(dayRight - 8, top, right, top, INK, 1.8, 'head', true);
+    stroke(dayRight, top - 12, dayRight, table.offsetHeight - 4, INK, 1.8, 'days', true);
+  }
+
+  function drawX(btn, key, h) {
+    const svg = svgEl('svg', { width: CELL, height: CELL, 'aria-hidden': 'true' });
+    const rc = rough.svg(svg);
+    const opts = n => ({
+      stroke: PEN[h.type], strokeWidth: 2, roughness: 1.1, bowing: 1.5, seed: seedOf(key + h.id + n),
+    });
+    svg.append(rc.line(7, 7, 23, 23, opts('a')), rc.line(23, 7, 7, 23, opts('b')));
+    btn.replaceChildren(svg);
   }
 
   function drawGraph(m) {
     const svg = table.querySelector(`svg.plot[data-metric="${m.id}"]`);
     if (!svg) return;
-    const days = daysInMonth();
-    const edges = rowEdges(svg);
-    const height = edges[days];
-    svg.setAttribute('height', height);
+    const body = table.tBodies[0];
+    const rows = [...body.rows];
+    svg.setAttribute('height', body.offsetHeight);
     svg.replaceChildren();
-
-    for (const t of ticksFor(m)) {
-      const x = xOf(m, t);
-      svg.append(svgEl('line', { x1: x, x2: x, y1: 0, y2: height, class: 'grid-line' }));
-    }
-    for (let d = 1; d < days; d++) {
-      svg.append(svgEl('line', { x1: 0, x2: GRAPH_W, y1: edges[d], y2: edges[d], class: 'row-line' }));
-    }
+    const rc = rough.svg(svg);
 
     const points = [];
-    for (let d = 1; d <= days; d++) {
-      const v = state.values[dateKey(d)] && state.values[dateKey(d)][m.id];
-      if (v != null && !Number.isNaN(v)) points.push([xOf(m, v), (edges[d - 1] + edges[d]) / 2]);
-    }
+    rows.forEach((r, i) => {
+      const key = dateKey(i + 1);
+      const v = state.values[key] && state.values[key][m.id];
+      if (v != null && !Number.isNaN(v)) {
+        points.push([xOf(m, v), r.offsetTop - body.offsetTop + r.offsetHeight / 2]);
+      }
+    });
     if (points.length > 1) {
-      svg.append(svgEl('polyline', { points: points.map(p => p.join(',')).join(' '), class: 'series' }));
+      svg.append(rc.linearPath(points, {
+        stroke: INK, strokeWidth: 1.5, roughness: 0.6, bowing: 0.4, seed: seedOf(m.id),
+      }));
     }
     for (const [x, y] of points) {
-      svg.append(svgEl('circle', { cx: x, cy: y, r: 3.5, class: 'dot' }));
+      svg.append(rc.circle(x, y, 7, {
+        stroke: INK, fill: INK, fillStyle: 'solid', roughness: 0.5, seed: seedOf(`${m.id}${y}`),
+      }));
     }
   }
 
   // ---------- actions ----------
-  function toggle(key, habitId, btn) {
+  function toggle(key, habit, btn) {
     const day = state.checks[key] || (state.checks[key] = {});
-    if (day[habitId]) delete day[habitId]; else day[habitId] = true;
+    if (day[habit.id]) delete day[habit.id]; else day[habit.id] = true;
     if (!Object.keys(day).length) delete state.checks[key];
-    const on = !!(state.checks[key] && state.checks[key][habitId]);
-    btn.classList.toggle('on', on);
+    const on = !!(state.checks[key] && state.checks[key][habit.id]);
+    if (on) drawX(btn, key, habit); else btn.replaceChildren();
     btn.setAttribute('aria-pressed', on);
-    const habit = state.habits.find(h => h.id === habitId);
-    const count = table.querySelector(`td.count[data-habit="${habitId}"]`);
-    if (habit && count) count.textContent = monthCount(habit);
+    const count = table.querySelector(`td.count[data-habit="${habit.id}"]`);
+    if (count) count.textContent = monthCount(habit);
     save();
   }
 
@@ -303,11 +397,9 @@
     f.title.textContent = `${item ? 'Edit' : 'New'} ${label}`;
     f.name.value = item ? item.name : '';
     f.name.placeholder = kind === 'habit' ? 'e.g. Meditation' : 'e.g. Sleep (hours)';
-    f.range.hidden = kind !== 'metric';
     f.range.style.display = kind === 'metric' ? '' : 'none';
     f.type.style.display = kind === 'habit' ? '' : 'none';
-    const type = item && kind === 'habit' ? item.type : 'daily';
-    form.elements.type.value = type;
+    form.elements.type.value = item && kind === 'habit' ? item.type : 'daily';
     f.min.value = item && kind === 'metric' ? item.min : 0;
     f.max.value = item && kind === 'metric' ? item.max : 10;
     f.error.hidden = true;
@@ -360,19 +452,32 @@
   };
 
   // ---------- month navigation ----------
+  function turnPage(dir) {
+    page.classList.remove('turn-next', 'turn-prev');
+    void page.offsetWidth; // restart the animation
+    page.classList.add(dir > 0 ? 'turn-next' : 'turn-prev');
+  }
+
   function shiftMonth(delta) {
     const d = new Date(year, month + delta, 1);
     year = d.getFullYear();
     month = d.getMonth();
     render();
+    turnPage(delta);
   }
   document.getElementById('prev').onclick = () => shiftMonth(-1);
   document.getElementById('next').onclick = () => shiftMonth(1);
   document.getElementById('today').onclick = () => {
-    year = now.getFullYear();
-    month = now.getMonth();
-    render();
+    const delta = (now.getFullYear() - year) * 12 + now.getMonth() - month;
+    if (delta) shiftMonth(delta);
   };
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(drawAll, 100);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll);
 
   render();
 })();

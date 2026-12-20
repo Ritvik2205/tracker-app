@@ -1,6 +1,7 @@
 // Offline support: serve the app shell from cache, refresh it in the background.
-const CACHE = 'tracker-shell-v2';
+const CACHE = 'tracker-shell-v3';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
+  'vendor/rough.js', 'vendor/patrick-hand.woff2',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

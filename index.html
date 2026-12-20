@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Habit Tracker</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#fbfaf4">
+  <meta name="theme-color" content="#f3eddc">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Tracker">
@@ -15,20 +15,30 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="page">
-    <header class="top">
-      <button id="prev" class="nav" aria-label="Previous month">&lsaquo;</button>
-      <h1 id="title"></h1>
-      <button id="next" class="nav" aria-label="Next month">&rsaquo;</button>
-      <button id="today" class="text-btn">Today</button>
-    </header>
+  <div class="book">
+    <main class="page" id="page">
+      <header class="top">
+        <button id="prev" class="nav" aria-label="Previous month">&lsaquo;</button>
+        <h1 id="title"><span id="title-text"></span><svg id="title-rule" height="10" aria-hidden="true"></svg></h1>
+        <button id="next" class="nav" aria-label="Next month">&rsaquo;</button>
+        <button id="today" class="text-btn">Today</button>
+      </header>
 
-    <div class="scroll">
-      <table id="tracker"></table>
-    </div>
+      <div class="scroll" id="scroll">
+        <div class="sheet">
+          <table id="tracker"></table>
+          <svg id="ink" aria-hidden="true"></svg>
+        </div>
+      </div>
 
-    <p class="hint">Black = every day, red = avoid, blue = counted over the month. Tap a square to tick it off. Tap a name to rename or remove it. Type a number or tap the graph to plot a point.</p>
-  </main>
+      <p class="hint">
+        <span class="t-daily">Black</span> every day &middot;
+        <span class="t-avoid">red</span> avoid &middot;
+        <span class="t-count">blue</span> count over the month.
+        Tap a square to mark it, a name to change it, the graph to plot a point.
+      </p>
+    </main>
+  </div>
 
   <dialog id="dlg">
     <form method="dialog" id="dlg-form">
@@ -60,6 +70,7 @@
     </form>
   </dialog>
 
+  <script src="vendor/rough.js"></script>
   <script src="app.js"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
