@@ -4,6 +4,7 @@
   --ink: #1c1c1e;
   --muted: #7a8188;
   --red: #b3261e;
+  --blue: #1f4fbf;
   --today: #fff3c4;
   --cell: 30px;
 }
@@ -104,7 +105,11 @@ thead th {
   text-transform: uppercase;
 }
 .vlabel:hover { text-decoration: underline; }
-.metric .vlabel, .metric-color { color: var(--red); }
+.t-daily { --c: var(--ink); }
+.t-avoid { --c: var(--red); }
+.t-count { --c: var(--blue); }
+th.habit .vlabel { color: var(--c); }
+th.sep, td.sep { min-width: 10px; width: 10px; }
 th.metric { min-width: 52px; }
 th.metric .vlabel { width: 100%; }
 
@@ -144,7 +149,7 @@ tr.today td.day { background: var(--today); font-weight: 700; }
 td.check {
   width: var(--cell);
   min-width: var(--cell);
-  border: 1px solid var(--ink);
+  border: 1px solid var(--c, var(--ink));
 }
 td.check button {
   display: block;
@@ -165,13 +170,23 @@ td.check button.on::after {
   width: 20px;
   height: 2.5px;
   margin: -1.25px 0 0 -10px;
-  background: var(--ink);
+  background: var(--c, var(--ink));
   border-radius: 2px;
   transform: rotate(45deg);
 }
 td.check button.on::after { transform: rotate(-45deg); }
 
 td.gap { min-width: 38px; }
+
+tfoot td { height: var(--cell); border-top: 2px solid var(--ink); }
+td.count {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--c);
+}
+td.total-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding-right: 4px; }
 
 td.value { border-bottom: 1px solid var(--line); padding: 0 3px; }
 td.value input {
@@ -188,7 +203,7 @@ td.value input {
 }
 td.value input::-webkit-outer-spin-button,
 td.value input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-td.value input:focus { outline: 2px solid var(--red); border-radius: 4px; background: #fff; }
+td.value input:focus { outline: 2px solid var(--ink); border-radius: 4px; background: #fff; }
 
 td.graph { vertical-align: top; border-left: 2px solid var(--ink); }
 th.graph { border-left: 2px solid var(--ink); }
@@ -198,7 +213,7 @@ svg.plot { cursor: crosshair; touch-action: manipulation; }
 .row-line { stroke: var(--line); stroke-width: 1; opacity: .6; }
 .series { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
 .dot { fill: var(--ink); }
-.tick { font-size: 11px; fill: var(--red); text-anchor: middle; }
+.tick { font-size: 11px; fill: var(--muted); text-anchor: middle; }
 
 .hint {
   margin: 12px 0 0;
@@ -233,6 +248,11 @@ dialog input {
   border: 1.5px solid var(--ink);
   border-radius: 6px;
 }
+.types { border: 0; padding: 0; margin: 0 0 10px; }
+.types legend { font-size: 13px; color: var(--muted); padding: 0; margin-bottom: 4px; }
+dialog .types label { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 0; color: var(--c); font-size: 14px; }
+dialog .types input { display: inline-block; width: 18px; height: 18px; margin: 0; padding: 0; accent-color: var(--c); flex: none; }
+.types b { text-transform: uppercase; letter-spacing: .05em; margin-right: 4px; }
 .range { display: flex; gap: 10px; }
 .range label { flex: 1; }
 .error { color: var(--red); font-size: 13px; margin: 0 0 10px; }

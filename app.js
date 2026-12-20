@@ -8,16 +8,19 @@
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
 
+  const TYPES = ['daily', 'avoid', 'count'];
+
   const uid = () => Math.random().toString(36).slice(2, 10);
 
   // ---------- state ----------
-  // habits:  [{ id, name }]
+  // habits:  [{ id, name, type }]   type: 'daily' (black, every day), 'avoid' (red,
+  //          things not to do), 'count' (blue, not daily but tallied over the month)
   // metrics: [{ id, name, min, max }]   (things plotted on a graph, e.g. sleep)
   // checks:  { 'YYYY-MM-DD': { [habitId]: true } }
   // values:  { 'YYYY-MM-DD': { [metricId]: number } }
   function defaultState() {
     return {
-      habits: ['Exercise', 'Stretching', 'Journal', 'Read'].map(name => ({ id: uid(), name })),
+      habits: ['Exercise', 'Stretching', 'Journal', 'Read'].map(name => ({ id: uid(), name, type: 'daily' })),
       metrics: [{ id: uid(), name: 'Sleep (hours)', min: 4, max: 10 }],
       checks: {},
       values: {},
@@ -30,6 +33,7 @@
       if (s && Array.isArray(s.habits) && Array.isArray(s.metrics)) {
         s.checks = s.checks || {};
         s.values = s.values || {};
+        for (const h of s.habits) if (!TYPES.includes(h.type)) h.type = 'daily';
         return s;
       }
     } catch (e) { /* fall through to defaults */ }
@@ -80,6 +84,25 @@
     return ticks;
   }
 
+  // Habits in display order, grouped by type, with a null between groups as a spacer.
+  function habitColumns() {
+    const cols = [];
+    for (const type of TYPES) {
+      const group = state.habits.filter(h => h.type === type);
+      if (group.length && cols.length) cols.push(null);
+      cols.push(...group);
+    }
+    return cols;
+  }
+
+  function monthCount(h) {
+    let n = 0;
+    for (let d = 1; d <= daysInMonth(); d++) {
+      if (state.checks[dateKey(d)] && state.checks[dateKey(d)][h.id]) n++;
+    }
+    return n;
+  }
+
   // ---------- rendering ----------
   const table = document.getElementById('tracker');
   const title = document.getElementById('title');
@@ -91,10 +114,12 @@
 
     // header
     const head = el('tr', null, el('th', { className: 'corner' }));
-    for (const h of state.habits) {
+    const cols = habitColumns();
+    for (const h of cols) {
+      if (!h) { head.append(el('th', { className: 'sep' })); continue; }
       const btn = el('button', { className: 'vlabel', title: 'Edit habit' }, h.name);
       btn.onclick = () => openDialog('habit', h);
-      head.append(el('th', { className: 'habit' }, btn));
+      head.append(el('th', { className: `habit t-${h.type}` }, btn));
     }
     const addHabit = el('button', { className: 'add', title: 'Add habit', ariaLabel: 'Add habit' }, '+');
     addHabit.onclick = () => openDialog('habit');
@@ -124,13 +149,14 @@
       const tr = el('tr', null, el('td', { className: 'day' }, String(d)));
       if (isThisMonth && d === now.getDate()) tr.className = 'today';
 
-      for (const h of state.habits) {
+      for (const h of cols) {
+        if (!h) { tr.append(el('td', { className: 'sep' })); continue; }
         const on = !!(state.checks[key] && state.checks[key][h.id]);
         const btn = el('button', { className: on ? 'on' : '' });
         btn.setAttribute('aria-pressed', on);
         btn.setAttribute('aria-label', `${h.name}, ${MONTHS[month]} ${d}`);
         btn.onclick = () => toggle(key, h.id, btn);
-        tr.append(el('td', { className: 'check' }, btn));
+        tr.append(el('td', { className: `check t-${h.type}` }, btn));
       }
       tr.append(el('td', { className: 'gap' }));
 
@@ -159,7 +185,18 @@
       body.append(tr);
     }
 
-    table.replaceChildren(el('thead', null, head), body);
+    // footer: how many times each habit was ticked this month
+    const foot = el('tr', null, el('td', { className: 'day total-label' }, 'Total'));
+    for (const h of cols) {
+      if (!h) { foot.append(el('td', { className: 'sep' })); continue; }
+      const td = el('td', { className: `count t-${h.type}` }, String(monthCount(h)));
+      td.dataset.habit = h.id;
+      td.setAttribute('aria-label', `${h.name}: total this month`);
+      foot.append(td);
+    }
+    foot.append(el('td', { colSpan: 2 + state.metrics.length * 2 }));
+
+    table.replaceChildren(el('thead', null, head), body, el('tfoot', null, foot));
     state.metrics.forEach(drawGraph);
   }
 
@@ -211,6 +248,9 @@
     const on = !!(state.checks[key] && state.checks[key][habitId]);
     btn.classList.toggle('on', on);
     btn.setAttribute('aria-pressed', on);
+    const habit = state.habits.find(h => h.id === habitId);
+    const count = table.querySelector(`td.count[data-habit="${habitId}"]`);
+    if (habit && count) count.textContent = monthCount(habit);
     save();
   }
 
@@ -248,6 +288,7 @@
     title: document.getElementById('dlg-title'),
     name: document.getElementById('dlg-name'),
     range: document.getElementById('dlg-range'),
+    type: document.getElementById('dlg-type'),
     min: document.getElementById('dlg-min'),
     max: document.getElementById('dlg-max'),
     error: document.getElementById('dlg-error'),
@@ -264,6 +305,9 @@
     f.name.placeholder = kind === 'habit' ? 'e.g. Meditation' : 'e.g. Sleep (hours)';
     f.range.hidden = kind !== 'metric';
     f.range.style.display = kind === 'metric' ? '' : 'none';
+    f.type.style.display = kind === 'habit' ? '' : 'none';
+    const type = item && kind === 'habit' ? item.type : 'daily';
+    form.elements.type.value = type;
     f.min.value = item && kind === 'metric' ? item.min : 0;
     f.max.value = item && kind === 'metric' ? item.max : 10;
     f.error.hidden = true;
@@ -280,7 +324,8 @@
     if (!name) return;
 
     if (kind === 'habit') {
-      if (item) item.name = name; else state.habits.push({ id: uid(), name });
+      const type = form.elements.type.value;
+      if (item) Object.assign(item, { name, type }); else state.habits.push({ id: uid(), name, type });
     } else {
       const min = Number(f.min.value);
       const max = Number(f.max.value);

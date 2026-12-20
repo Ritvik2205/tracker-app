@@ -27,7 +27,7 @@
       <table id="tracker"></table>
     </div>
 
-    <p class="hint">Tap a square to tick it off. Tap a name to rename or remove it. Type a number or tap the graph to plot a point.</p>
+    <p class="hint">Black = every day, red = avoid, blue = counted over the month. Tap a square to tick it off. Tap a name to rename or remove it. Type a number or tap the graph to plot a point.</p>
   </main>
 
   <dialog id="dlg">
@@ -36,6 +36,12 @@
       <label>Name
         <input id="dlg-name" type="text" maxlength="40" required autocomplete="off">
       </label>
+      <fieldset id="dlg-type" class="types">
+        <legend>Type</legend>
+        <label class="t-daily"><input type="radio" name="type" value="daily"><span><b>Daily</b> must do every day</span></label>
+        <label class="t-avoid"><input type="radio" name="type" value="avoid"><span><b>Avoid</b> shouldn't do</span></label>
+        <label class="t-count"><input type="radio" name="type" value="count"><span><b>Monthly</b> not daily, counted over the month</span></label>
+      </fieldset>
       <div id="dlg-range" class="range">
         <label>Graph min
           <input id="dlg-min" type="number" step="any">
