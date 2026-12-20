@@ -12,6 +12,7 @@
 
 body {
   margin: 0;
+  -webkit-text-size-adjust: 100%;
   background: #d9c9a8;
   color: var(--ink);
   font-family: "Avenir Next Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
@@ -51,6 +52,8 @@ h1 {
 }
 
 button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   font: inherit;
   color: inherit;
   cursor: pointer;
@@ -247,7 +250,14 @@ dialog input {
 .actions .danger { border-color: var(--red); color: var(--red); }
 
 @media (max-width: 600px) {
-  .page { margin: 0; border-radius: 0; padding: 14px 10px; max-width: none; }
+  body { background: var(--paper); }
+  .page {
+    margin: 0; border-radius: 0; max-width: none; min-height: 100dvh; box-shadow: none;
+    padding: calc(14px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right))
+             calc(14px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+  }
+  /* 16px stops iOS zooming the page when a number field is focused */
+  td.value input { font-size: 16px; }
   h1 { font-size: 17px; letter-spacing: .04em; min-width: 0; flex: 1; white-space: nowrap; }
   .text-btn { font-size: 12px; padding: 0 6px; }
   .top { gap: 6px; }
