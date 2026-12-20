@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Habit Tracker</title>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#f3eddc">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Tracker">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="style.css">
@@ -25,9 +25,12 @@
       </header>
 
       <div class="scroll" id="scroll">
-        <div class="sheet">
+        <div class="sheet" id="sheet">
+          <div class="rule rule-v" id="rule-v" aria-hidden="true"><i class="shade"></i><svg></svg></div>
+          <div class="rule rule-h" id="rule-h" aria-hidden="true"><i class="shade"></i><svg></svg></div>
           <table id="tracker"></table>
           <svg id="ink" aria-hidden="true"></svg>
+          <div class="rule rule-f" id="rule-f" aria-hidden="true"><svg></svg></div>
         </div>
       </div>
 
@@ -39,6 +42,8 @@
       </p>
     </main>
   </div>
+
+  <div class="scrim" id="scrim"></div>
 
   <dialog id="dlg">
     <form method="dialog" id="dlg-form">
@@ -71,6 +76,8 @@
   </dialog>
 
   <script src="vendor/rough.js"></script>
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollToPlugin.min.js"></script>
   <script src="app.js"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
