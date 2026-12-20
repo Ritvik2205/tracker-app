@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Habit Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <button id="prev" class="nav" aria-label="Previous month">&lsaquo;</button>
+      <h1 id="title"></h1>
+      <button id="next" class="nav" aria-label="Next month">&rsaquo;</button>
+      <button id="today" class="text-btn">Today</button>
+    </header>
+
+    <div class="scroll">
+      <table id="tracker"></table>
+    </div>
+
+    <p class="hint">Tap a square to tick it off. Tap a name to rename or remove it. Type a number or tap the graph to plot a point.</p>
+  </main>
+
+  <dialog id="dlg">
+    <form method="dialog" id="dlg-form">
+      <h2 id="dlg-title"></h2>
+      <label>Name
+        <input id="dlg-name" type="text" maxlength="40" required autocomplete="off">
+      </label>
+      <div id="dlg-range" class="range">
+        <label>Graph min
+          <input id="dlg-min" type="number" step="any">
+        </label>
+        <label>Graph max
+          <input id="dlg-max" type="number" step="any">
+        </label>
+      </div>
+      <p id="dlg-error" class="error" hidden></p>
+      <div class="actions">
+        <button type="button" id="dlg-delete" class="danger">Delete</button>
+        <span class="spacer"></span>
+        <button type="button" id="dlg-cancel">Cancel</button>
+        <button type="submit" id="dlg-save" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
