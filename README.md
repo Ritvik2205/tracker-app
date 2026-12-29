@@ -6,7 +6,8 @@ A notebook-style monthly habit tracker. Open `index.html` in a browser — no bu
 - `+` adds a habit; tap a habit name to rename, retype or delete it.
 - Habits are colour-coded: black = do every day, red = avoid, blue = not daily but counted over the month.
 - The bottom row totals each habit for the month.
-- Type a number (or tap the graph) to plot a daily value such as sleep; `+ graph` adds another one.
+- Pull or tap the red **Graphs** ribbon for daily values such as sleep. Slide along a day's row to plot it, or type the number; `+ graph` adds another.
+- Swipe sideways to turn to another month.
 
 Data is saved in the browser (`localStorage`).
 
@@ -20,6 +21,6 @@ The app is installable as a home-screen app (it runs full screen and works offli
 
 ## Look and feel
 
-The page is styled as a worn grid-paper notebook. Lines, X marks and graphs are sketched with
-[Rough.js](https://github.com/rough-stuff/rough) and lettered in Patrick Hand; both are vendored in `vendor/`
-so the app still needs no build step and works offline.
+A month always fits one screen: `app.js` sizes the rows from the screen height. The aged paper is a single
+pre-rendered image (`paper.webp`). Lines are sketched with [Rough.js](https://github.com/rough-stuff/rough),
+motion uses [GSAP](https://gsap.com), and the lettering is Patrick Hand; all are vendored in `vendor/`.

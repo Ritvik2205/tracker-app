@@ -5,322 +5,219 @@
 }
 
 :root {
-  --paper: #f3eddc;
-  --line: rgba(104, 136, 160, .38);
-  --ink: #23232b;
-  --muted: #6f6a5e;
-  --red: #b52a20;
-  --blue: #1d4aa8;
-  --cover: #19191b;
-  --u: 15px;                       /* one square of the printed grid */
-  --cell: calc(var(--u) * 2);
-  --head: calc(var(--u) * 9);
-  --grid:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .26 0 0 0 0 .12 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ink: #1c110a;
+  --muted: #3a2311;
+  --red: #7a0f08;
+  --blue: #10295f;
+  --cover: #120a06;
+  --edge: #1a0d06;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
   /* hand-cut, slightly uneven corners */
   --wobble: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  /* --ch (row height), --head and --top are worked out in app.js so a month fits the screen */
 }
 
 * { box-sizing: border-box; }
 
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--edge); }
+
 body {
+  position: fixed;
+  inset: 0;
   margin: 0;
-  min-height: 100dvh;
   -webkit-text-size-adjust: 100%;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
   color: var(--ink);
   font-family: "Patrick Hand", "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
-  /* a worn wooden desk */
-  background:
-    var(--grain),
-    repeating-linear-gradient(92deg, rgba(90, 55, 20, .10) 0 2px, transparent 2px 9px, rgba(255, 240, 210, .06) 9px 11px, transparent 11px 23px),
-    linear-gradient(120deg, #c9a271, #b98d5c 45%, #c49b6a);
 }
-
-/* ---------- the notebook ---------- */
-.book {
-  position: relative;
-  width: max-content;
-  max-width: calc(100% - 24px);
-  margin: 40px auto 48px;
-  padding: 9px 9px 9px 13px;
-  background: var(--cover);
-  border-radius: 14px 18px 18px 14px;
-  box-shadow: 0 2px 3px rgba(0, 0, 0, .5), 0 18px 40px rgba(40, 20, 0, .45);
-}
-/* the bookmark ribbon, poking out top and bottom */
-.book::before, .book::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  width: 16px;
-  margin-left: -8px;
-  background: linear-gradient(90deg, #77797d, #a2a4a8 45%, #6d6f73);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, .35);
-}
-.book::before { top: -20px; height: 24px; border-radius: 8px 8px 0 0; }
-.book::after { bottom: -30px; height: 34px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
-
-.page {
-  position: relative;
-  max-width: 100%;
-  padding: 26px 26px 20px;
-  background-color: var(--paper);
-  background-image: var(--grid);
-  background-size: var(--u) var(--u);
-  border-radius: 3px 9px 9px 3px;
-  /* a stack of pages showing at the fore edge, and a shadow in the gutter */
-  box-shadow:
-    inset 14px 0 18px -12px rgba(60, 40, 10, .45),
-    2px 0 0 #e4dcc6, 3px 0 0 #9b927c, 5px 0 0 #e9e1cc, 6px 0 0 #9b927c;
-  overflow: hidden;
-}
-/* paper grain, foxing at the edges, a faint ring where a mug once sat */
-.page::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  pointer-events: none;
-  background:
-    var(--grain),
-    radial-gradient(circle at 88% 93%, transparent 0 41px, rgba(120, 75, 25, .10) 43px 46px, transparent 49px),
-    radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(125, 88, 35, .20) 100%);
-  mix-blend-mode: multiply;
-  opacity: .8;
-}
-
-/* ---------- header ---------- */
-.top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-
-h1 {
-  position: relative;
-  margin: 0;
-  padding: 0 8px 6px;
-  min-width: 8.5em;
-  font-size: 32px;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: .09em;
-  text-transform: uppercase;
-  text-align: center;
-  white-space: nowrap;
-}
-#title-rule { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); overflow: visible; }
 
 button {
+  padding: 0;
+  background: none;
+  border: 0;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   font: inherit;
   color: inherit;
   cursor: pointer;
 }
-
-.nav, .text-btn {
-  height: 34px;
-  min-width: 34px;
-  background: rgba(255, 252, 240, .55);
-  border: 1.6px solid var(--ink);
-  border-radius: var(--wobble);
-  font-size: 22px;
-  line-height: 1;
-}
-.nav:hover, .text-btn:hover { background: rgba(255, 252, 240, .95); }
-.nav:active, .text-btn:active { transform: translateY(1px) rotate(-1deg); }
-.text-btn { font-size: 16px; padding: 0 12px; margin-left: auto; text-transform: uppercase; letter-spacing: .08em; }
-
-/* ---------- the tracker ---------- */
-.scroll { overflow-x: auto; overflow-y: hidden; }
-
-.sheet {
-  position: relative;
-  z-index: 0;
-  width: max-content;
-  background-color: var(--paper);
-  background-image: var(--grid);
-  background-size: var(--u) var(--u);
-}
-#ink { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; overflow: visible; }
-
-/* Hand-ruled lines that stay pinned while the sheet scrolls beneath them. */
-.rule { position: sticky; width: 0; height: 0; pointer-events: none; }
-.rule svg { position: absolute; overflow: visible; }
-.rule-h { top: var(--head); width: auto; z-index: 7; }
-.rule-h svg { left: 0; top: -5px; }
-.rule-v { left: calc(var(--u) * 3); z-index: 4; }
-.rule-v svg { left: -5px; top: 0; }
-.rule-f { bottom: var(--cell); width: auto; z-index: 7; }
-.rule-f svg { left: 0; top: -5px; }
-.shade { position: absolute; left: 0; top: 0; opacity: 0; }
-.rule-h .shade { height: 12px; background: linear-gradient(rgba(60, 38, 8, .22), transparent); }
-.rule-v .shade { width: 12px; background: linear-gradient(90deg, rgba(60, 38, 8, .22), transparent); }
-
-table { border-collapse: collapse; border-spacing: 0; }
-th, td { padding: 0; font-weight: 400; }
-
-thead th {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  height: var(--head);
-  vertical-align: bottom;
-  background-color: var(--paper);
-  background-image: var(--grid);
-  background-size: var(--u) var(--u);
-}
-tfoot td {
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
-  background-color: var(--paper);
-  background-image: var(--grid);
-  background-size: var(--u) var(--u);
-}
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+svg { display: block; overflow: visible; }
 
 .t-daily { --c: var(--ink); }
 .t-avoid { --c: var(--red); }
 .t-count { --c: var(--blue); }
 
-.vlabel {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  display: block;
-  width: var(--cell);
-  max-height: calc(var(--head) - 3px);
-  padding: 6px 0;
-  background: none;
-  border: 0;
+/* ---------- the book ---------- */
+.desk { position: absolute; inset: 0; }
+.book { position: absolute; inset: 0; overflow: hidden; background: var(--edge); touch-action: none; }
+/* measured by app.js */
+.inset { position: absolute; left: 0; width: 1px; visibility: hidden; pointer-events: none; }
+.inset-top { top: 0; height: var(--sat); }
+.inset-bottom { bottom: 0; height: var(--sab); }
+.leaves { position: absolute; inset: 0; will-change: transform; }
+
+/* On a computer the notebook lies on a dark desk. */
+@media (min-width: 601px) and (min-height: 601px) {
+  .desk {
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(ellipse at 50% 40%, transparent 30%, rgba(0, 0, 0, .55)),
+      repeating-linear-gradient(92deg, rgba(0, 0, 0, .16) 0 2px, transparent 2px 9px, rgba(255, 200, 140, .03) 9px 11px, transparent 11px 23px),
+      linear-gradient(120deg, #4a2d17, #38200f 45%, #472a15);
+  }
+  .book {
+    position: relative;
+    inset: auto;
+    width: 600px;
+    height: min(100dvh - 48px, 1060px);
+    border: 9px solid var(--cover);
+    border-left-width: 14px;
+    border-radius: 12px 16px 16px 12px;
+    box-shadow: 0 2px 3px rgba(0, 0, 0, .6), 0 22px 50px rgba(0, 0, 0, .6);
+  }
+}
+
+/* Aged paper: one pre-rendered texture, so nothing has to be blended while it moves. */
+.paper { background: var(--edge); }
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: var(--sat) 0 0;
+  background: url("paper.webp") 0 0 / 100% 100% no-repeat;
+}
+
+.leaf {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  white-space: nowrap;
+  transform-origin: left center;
+  backface-visibility: hidden;
+}
+.leaf.scrolls { overflow-y: auto; touch-action: pan-y; }
+/* darkens a page as it lifts, or while another page lies over it */
+.shade { position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(14, 6, 2, .95), rgba(14, 6, 2, .5)); }
+.dim { position: absolute; inset: 0; z-index: 10; pointer-events: none; opacity: 0; background: #0e0602; }
+
+/* ---------- top of the page ---------- */
+.top {
+  position: absolute;
+  top: var(--sat);
+  left: 16px;
+  right: 16px;
+  height: var(--top);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-top: 8px;
+}
+h1 { position: relative; flex: 1; margin: 0; font-size: 25px; font-weight: 400; line-height: 1.1; letter-spacing: .07em; text-transform: uppercase; text-align: center; white-space: nowrap; }
+h1 svg { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); }
+.nav { width: 40px; height: 40px; font-size: 32px; line-height: 1; }
+.text-btn { height: 32px; padding: 0 10px; border: 1.5px solid var(--ink); border-radius: var(--wobble); font-size: 15px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+
+/* ---------- the sheet: day rows and habit columns ---------- */
+.sheet { position: absolute; left: 0; right: 0; top: calc(var(--sat) + var(--top)); }
+.sheet > * { position: absolute; }
+/* the printed grid, nearly worn away */
+.print {
+  left: 14px;
+  right: 14px;
+  top: 0;
+  background-image:
+    linear-gradient(rgba(58, 32, 10, .2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(58, 32, 10, .2) 1px, transparent 1px);
+  background-size: var(--ch) var(--ch);
+}
+.ink { left: 0; top: 0; pointer-events: none; }
+.marker { left: 14px; right: 14px; top: 0; height: var(--ch); background: rgba(255, 196, 92, .3); border-radius: 40% 8% 45% 10% / 20%; pointer-events: none; }
+.day { left: 0; height: var(--ch); line-height: var(--ch); padding-right: 6px; text-align: right; font-size: var(--fs); }
+.day.is-today { font-size: calc(var(--fs) * 1.2); text-decoration: underline; text-decoration-thickness: 2px; }
+.cell { height: var(--ch); }
+.cell svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+.count { height: var(--ch); line-height: var(--ch); text-align: center; font-size: calc(var(--fs) * 1.15); color: var(--c); }
+.count span { display: inline-block; }
+.day.total { font-size: calc(var(--fs) * .72); text-transform: uppercase; }
+
+.vlabel { top: 0; height: var(--head); color: var(--c); }
+.vlabel span {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  max-height: calc(var(--head) - 8px);
+  overflow: hidden;
   text-overflow: ellipsis;
-  text-align: left;
-  font-size: 16px;
-  line-height: var(--cell);
-  letter-spacing: .07em;
+  writing-mode: vertical-rl;
+  transform: translateX(-50%) rotate(180deg);
+  line-height: 1.15;
+  letter-spacing: .05em;
   text-transform: uppercase;
-  color: var(--c, var(--ink));
+  white-space: nowrap;
 }
-.vlabel:hover { text-decoration: underline wavy; text-underline-offset: 3px; }
-th.metric { width: calc(var(--u) * 4); min-width: calc(var(--u) * 4); }
-th.metric .vlabel { margin: 0 auto; }
+.add { width: 32px; height: 32px; border: 1.5px dashed var(--muted); border-radius: var(--wobble); color: var(--muted); font-size: 21px; line-height: 1; }
 
-th.sep, td.sep { width: var(--u); min-width: var(--u); }
-th.addcol { padding: 0 0 4px 8px; text-align: left; }
-
-.add {
-  width: 26px;
-  height: 26px;
-  background: none;
-  border: 1.5px dashed var(--muted);
-  border-radius: var(--wobble);
-  color: var(--muted);
-  font-size: 18px;
-  line-height: 1;
+/* ---------- the graph page and the ribbon that pulls it in ---------- */
+.tab {
+  position: absolute;
+  left: 100%;
+  top: 46%;
+  z-index: 12;
+  width: 44px;
+  height: 128px;
+  margin-left: -44px;
+  touch-action: none;
 }
-.add:hover { color: var(--ink); border-color: var(--ink); }
-.add.wide { width: auto; padding: 0 9px; font-size: 14px; white-space: nowrap; text-transform: uppercase; letter-spacing: .06em; }
-
-tbody td, tfoot td { height: var(--cell); }
-
-/* Day numbers stay put while the page scrolls sideways; they carry their own bit of grid. */
-td.day, th.corner {
-  position: sticky;
-  left: 0;
-  z-index: 3;
-  width: calc(var(--u) * 3);
-  min-width: calc(var(--u) * 3);
-  background-color: var(--paper);
-  background-image: var(--grid);
-  background-size: var(--u) var(--u);
+.tab span {
+  position: absolute;
+  inset: 0 0 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  background: linear-gradient(90deg, #2a0906, #6d1a10 30%, #571209);
+  border-radius: 7px 0 0 7px;
+  box-shadow: -2px 2px 6px rgba(20, 8, 0, .55);
+  color: #e6c48e;
+  font-size: 16px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
 }
-thead th.corner, tfoot td.day { z-index: 6; }
-td.day {
-  padding-right: 9px;
-  text-align: right;
-  font-size: 18px;
-  line-height: var(--cell);
-}
-tr.today td.day span {
-  display: inline-block;
-  padding: 0 5px;
-  margin-right: -5px;
-  /* a swipe of highlighter */
-  background: linear-gradient(100deg, transparent 4%, rgba(255, 214, 64, .75) 9% 90%, transparent 97%);
-  border-radius: 40% 8% 45% 10%;
-}
-
-td.check { width: var(--cell); min-width: var(--cell); }
-td.check button {
+.panel { position: absolute; inset: 0; z-index: 11; visibility: hidden; will-change: transform; }
+.panel::before { transform: scaleX(-1); }
+.panel::after { content: ""; position: absolute; top: 0; bottom: 0; right: 100%; width: 26px; background: linear-gradient(270deg, rgba(14, 6, 2, .6), transparent); }
+.metrics { touch-action: none; left: 16px; right: 16px; top: 6px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.metrics.long { touch-action: pan-x; }
+.metrics::-webkit-scrollbar { display: none; }
+.metrics .text-btn { flex: none; }
+.metrics .text-btn[aria-pressed="true"] { background: var(--ink); color: #dcb87c; }
+.metrics .new { border-style: dashed; border-color: var(--muted); color: var(--muted); }
+.value { height: var(--ch); }
+.value input {
   display: block;
-  width: var(--cell);
-  height: var(--cell);
-  padding: 0;
-  background: none;
-  border: 0;
-}
-@media (hover: hover) {
-  td.check button:hover { background: rgba(60, 40, 10, .07); }
-}
-td.check svg { display: block; overflow: visible; }
-
-td.gap { width: calc(var(--u) * 3); min-width: calc(var(--u) * 3); }
-
-td.value { width: calc(var(--u) * 4); min-width: calc(var(--u) * 4); }
-td.value input {
-  display: block;
-  width: calc(var(--u) * 4 - 6px);
-  height: calc(var(--cell) - 4px);
-  -webkit-user-select: text;
-  user-select: text;
-  margin: 0 auto;
+  width: 100%;
+  height: 100%;
   padding: 0;
   border: 0;
-  border-radius: var(--wobble);
+  border-radius: 4px;
   background: transparent;
   font: inherit;
-  font-size: 19px;
+  font-size: 16px;
   text-align: center;
   color: var(--ink);
+  -webkit-user-select: text;
+  user-select: text;
   -moz-appearance: textfield;
   appearance: textfield;
 }
-td.value input::-webkit-outer-spin-button,
-td.value input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-td.value input:hover { background: rgba(60, 40, 10, .06); }
-td.value input:focus { outline: 1.6px solid var(--ink); background: rgba(255, 252, 240, .9); }
-
-td.graph { vertical-align: top; }
-svg { display: block; }
-svg.plot { cursor: crosshair; touch-action: manipulation; overflow: visible; }
-svg.axis { overflow: visible; }
-.tick { font-size: 15px; fill: var(--ink); text-anchor: middle; font-family: inherit; }
-
-td.count {
-  text-align: center;
-  font-size: 20px;
-  line-height: var(--cell);
-  color: var(--c);
-}
-td.count span { display: inline-block; }
-td.total-label { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; padding-right: 5px; }
-
-.hint {
-  margin: 16px 0 0;
-  max-width: 560px;
-  font-size: 16px;
-  line-height: 1.1;
-  color: var(--muted);
-}
-.hint span { color: var(--c); text-transform: uppercase; letter-spacing: .05em; }
+.value input::-webkit-outer-spin-button, .value input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.value input:focus { outline: 1.6px solid var(--ink); background: rgba(255, 220, 160, .5); }
+.plot { touch-action: none; cursor: crosshair; }
+.tick { font-size: 15px; fill: var(--ink); text-anchor: middle; }
+.empty { left: 30px; right: 30px; top: 40%; text-align: center; font-size: 20px; }
 
 /* ---------- dialog: a torn-off note ---------- */
 dialog {
@@ -328,7 +225,7 @@ dialog {
   padding: 22px 20px 18px;
   color: var(--ink);
   font-family: inherit;
-  background: var(--grain), #fbf3c8;
+  background: linear-gradient(160deg, rgba(120,60,15,.12), transparent 40%, rgba(90,40,10,.35)), #c9a264;
   border: 0;
   border-radius: 2px 3px 14px 3px / 3px 2px 60px 3px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 16px 30px rgba(40, 20, 0, .4);
@@ -343,13 +240,13 @@ dialog::before {
   width: 96px;
   height: 22px;
   margin-left: -48px;
-  background: rgba(240, 232, 205, .75);
+  background: rgba(214, 184, 130, .8);
   box-shadow: 0 1px 2px rgba(0, 0, 0, .18);
   transform: rotate(2deg);
 }
 dialog::backdrop { background: transparent; }
 dialog input { -webkit-user-select: text; user-select: text; }
-.scrim { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(35, 22, 8, .5); }
+.scrim { display: none; opacity: 0; position: fixed; inset: 0; z-index: 50; background: rgba(14, 6, 2, .66); }
 dialog h2 { margin: 0 0 12px; font-size: 24px; font-weight: 400; text-transform: uppercase; letter-spacing: .08em; }
 dialog label { display: block; font-size: 16px; color: var(--muted); margin-bottom: 10px; }
 dialog input[type="text"], dialog input[type="number"] {
@@ -365,7 +262,7 @@ dialog input[type="text"], dialog input[type="number"] {
   border-bottom: 1.6px solid var(--ink);
   border-radius: 0;
 }
-dialog input:focus { outline: none; background: rgba(255, 255, 255, .45); }
+dialog input:focus { outline: none; background: rgba(255, 235, 190, .3); }
 .types { border: 0; padding: 0; margin: 0 0 10px; }
 .types legend { font-size: 16px; color: var(--muted); padding: 0; margin-bottom: 2px; }
 dialog .types label { display: flex; align-items: center; gap: 8px; margin: 0; padding: 5px 0; color: var(--c); font-size: 17px; }
@@ -386,77 +283,5 @@ dialog .types label { display: flex; align-items: center; gap: 8px; margin: 0; p
   text-transform: uppercase;
   letter-spacing: .06em;
 }
-.actions .primary { background: var(--ink); color: #fbf3c8; }
+.actions .primary { background: var(--ink); color: #e2c188; }
 .actions .danger { border-color: var(--red); color: var(--red); }
-
-/* ---------- phones: a fixed, full-screen page; only the sheet scrolls ---------- */
-@media (max-width: 600px) {
-  :root {
-    --u: 18px;
-    --head: calc(var(--u) * 8);
-  }
-  html, body {
-    height: 100%;
-    overflow: hidden;
-    overscroll-behavior: none;
-    background: var(--paper);
-  }
-  body { position: fixed; inset: 0; }
-  /* the notebook's cover shows as a band behind the status bar */
-  body::before {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 20;
-    height: env(safe-area-inset-top);
-    background: var(--cover);
-    box-shadow: 0 1px 0 rgba(0, 0, 0, .5), 0 3px 8px rgba(40, 20, 0, .35);
-  }
-  .book {
-    position: absolute;
-    inset: 0;
-    width: auto;
-    max-width: none;
-    margin: 0;
-    padding: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  .book::before, .book::after { display: none; }
-  .page {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: calc(env(safe-area-inset-top) + 12px) 0 env(safe-area-inset-bottom);
-    border-radius: 0;
-    box-shadow: none;
-  }
-  .top {
-    flex: none;
-    gap: 8px;
-    margin: 0;
-    padding: 0 calc(14px + env(safe-area-inset-right)) 14px calc(14px + env(safe-area-inset-left));
-  }
-  h1 { flex: 1; min-width: 0; font-size: 27px; letter-spacing: .06em; }
-  .nav, .text-btn { height: 40px; min-width: 40px; }
-  .text-btn { font-size: 15px; padding: 0 10px; }
-  .scroll {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .scroll::-webkit-scrollbar { display: none; }
-  .sheet { min-width: 100%; }
-  .hint { display: none; }
-  .vlabel { font-size: 17px; }
-  td.day { font-size: 20px; }
-  td.value input { font-size: 21px; }
-  td.count { font-size: 22px; }
-  .tick { font-size: 16px; }
-  .add { width: 30px; height: 30px; }
-}
